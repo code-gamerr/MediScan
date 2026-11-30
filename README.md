@@ -55,7 +55,8 @@ Cost / SKU notes and how long credits last are in [`docs/azure-deployment.md`](d
 - Search a medicine and compare prices across Indian online pharmacies (live scrape, not fake numbers)
 - Upload a prescription (image/PDF) → OCR → pull out medicine names
 - Upload a lab report → biomarker vs reference ranges
-- Suggest Jan Aushadhi / generic alternatives when we can match the catalog
+- Find Jan Aushadhi Kendras near you (beta - uses sample data + OpenStreetMap)
+- Suggest generic alternatives when we can match the catalog
 - Reminders + dose logging / adherence
 - Dashboard, history, nearby pharmacies, simple FAQ chatbot
 - Web (React) and mobile (Flutter)
@@ -79,25 +80,25 @@ docs/        architecture, API, per-app guides, Azure, keys, Supabase
 
 | Bit | Stuff we use |
 | --- | --- |
-| API | Python 3.11, Flask, SQLAlchemy, Playwright, HTTPX |
+| API | Python 3.12+, Flask, SQLAlchemy, Playwright, HTTPX |
 | OCR | OpenCV, Tesseract, RapidOCR, PyMuPDF |
 | Auth | Supabase + JWT |
 | Web | React, Vite, Tailwind |
 | Mobile | Flutter |
-| Cloud | Azure App Service, SWA, ACR, Postgres |
+| Cloud | Azure App Service, SWA, ACR, Postgres (or Render) |
 
 ---
 
 ## Run locally
 
-You need Python 3.11+, Node 20+, Flutter if you're doing mobile, Tesseract on PATH, and Chromium for Playwright.
+You need Python 3.12+, Node 20+, Flutter if you're doing mobile, Tesseract on PATH, and Chromium for Playwright.
 
 **API**
 
 ```bash
 cd backend
-python -m venv venv
-# Windows: venv\Scripts\activate
+python3 -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python -m playwright install chromium
 # copy .env.example → .env (see docs/API_KEYS.md)
@@ -132,7 +133,9 @@ docker compose up --build
 
 ---
 
-## Deploy (Azure)
+## Deploy
+
+**Azure (current production)**
 
 Same stack we run with Microsoft for Startups credits.
 
@@ -146,6 +149,13 @@ swa deploy ./dist --env production
 ```
 
 Workflows under `.github/workflows/`. Full walkthrough: [`docs/azure-deployment.md`](docs/azure-deployment.md).
+
+**Render (alternative)**
+
+The repo includes `render.yaml` for one-click deployment to Render:
+1. Connect your GitHub repo to Render
+2. Set required environment variables (Supabase, secrets)
+3. Render will auto-deploy from the blueprint
 
 ---
 
