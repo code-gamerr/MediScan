@@ -31,7 +31,7 @@ void main() {
     final auth = AuthProvider(storage, api, apiClient);
     final settings = SettingsProvider();
 
-    final services = TestAppServices(
+    final services = AppServices.test(
       storage: storage,
       client: apiClient,
       api: api,
@@ -47,30 +47,4 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
     expect(find.textContaining('Smarter decisions'), findsOneWidget);
   });
-}
-
-// Test double for AppServices that accepts injected dependencies
-class TestAppServices implements AppServices {
-  TestAppServices({
-    required this.storage,
-    required this.client,
-    required this.api,
-    required this.auth,
-    required this.settings,
-  });
-
-  @override
-  final AuthStorage storage;
-
-  @override
-  final ApiClient client;
-
-  @override
-  final MedscanApi api;
-
-  @override
-  final AuthProvider auth;
-
-  @override
-  final SettingsProvider settings;
 }
