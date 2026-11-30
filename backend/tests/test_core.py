@@ -221,12 +221,47 @@ def test_history_analytics(client):
     assert "searches_per_day" in data
 
 
-def test_jan_aushadhi_nearby(client):
-    r = client.get("/api/jan-aushadhi/nearby?lat=28.6139&lng=77.2090")
+def test_jan_aushadhi_nearby(client, monkeypatch):
+    """Test Jan Aushadhi locator endpoint with mocked OSM response (no sample stores in production)."""
+    # Mock requests.post for Overpass API
+    class MockResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {
+                "elements": [
+                    {
+                        "id": 123456,
+                        "lat": 28.6150,
+                        "lon": 77.2100,
+                        "tags": {
+                            "name": "Jan Aushadhi Kendra Test",
+                            "healthcare": "pharmacy",
+                            "operator": "Jan Aushadhi",
+                            "addr:street": "Test Street",
+                            "phone": "+91-11-12345678",
+                        },
+                    }
+                ]
+            }
+
+    def mock_post(*args, **kwargs):
+        return MockResponse()
+
+    import requests
+    monkeypatch.setattr(requests, "post", mock_post)
+
+    r = client.get("/api/jan-aushadhi/nearby?lat=28.6139&lng=77.2090&radius=5000")
     assert r.status_code == 200
     data = r.get_json()["data"]
-    assert data.get("future_feature") is True
+    # Should return only real OSM data, no hardcoded sample stores
     assert isinstance(data.get("results"), list)
+    assert len(data["results"]) == 1
+    assert data["results"][0]["name"] == "Jan Aushadhi Kendra Test"
+    assert data["results"][0]["source"] == "OpenStreetMap"
+    assert "data_source" in data
+    assert "OpenStreetMap" in data["data_source"]
 
 
 def test_notifications_list(client):

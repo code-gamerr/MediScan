@@ -174,6 +174,15 @@ class AppServices {
     settings = SettingsProvider();
   }
 
+  /// Test constructor for dependency injection
+  AppServices.test({
+    required this.storage,
+    required this.client,
+    required this.api,
+    required this.auth,
+    required this.settings,
+  });
+
   late final AuthStorage storage;
   late final ApiClient client;
   late final MedscanApi api;
