@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: medscan-api
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medscan-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: medscan-redis
+          property: connectionString
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: MEDSCAN_UPLOAD_FOLDER
+        value: /app/uploads
+      - key: MEDSCAN_DISABLE_SCHEDULER
+        value: "0"
+      - key: JWT_ACCESS_MINUTES
+        value: "15"
+      - key: JWT_REFRESH_DAYS
+        value: "7"
+    healthCheckPath: /health
+    autoDeploy: false
+
+databases:
+  - name: medscan-db
+    databaseName: medscan
+    plan: starter
+    region: singapore
+    postgresMajorVersion: 16
+
+  - name: medscan-redis
+    plan: starter
+    region: singapore
+    maxmemoryPolicy: allkeys-lru

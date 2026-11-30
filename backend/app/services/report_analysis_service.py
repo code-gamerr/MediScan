@@ -10,6 +10,19 @@ def analyze_lab_text(raw: str) -> list[dict[str, Any]]:
     return report_service.analyze_lab_text(raw)
 
 
+def _safe_float(value: Any) -> float | None:
+    """Safely convert value to float, rejecting NaN/Inf and invalid inputs."""
+    if value is None:
+        return None
+    try:
+        result = float(value)
+        if not (result != result or result == float("inf") or result == float("-inf")):
+            return result
+    except (TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
 def deviation_summary(row: dict[str, Any]) -> str:
     """Human-readable deviation line for UI tables."""
     nm = str(row.get("name", "")).strip()
@@ -20,17 +33,19 @@ def deviation_summary(row: dict[str, Any]) -> str:
     if flag == "normal":
         return f"{nm} within reference."
     if flag == "low" and lo is not None:
-        try:
-            delta = float(lo) - float(val)
+        val_f = _safe_float(val)
+        lo_f = _safe_float(lo)
+        if val_f is not None and lo_f is not None:
+            delta = lo_f - val_f
             return f"{nm} low by ~{delta:.1f} {unit}".strip()
-        except (TypeError, ValueError):
-            return f"{nm} below reference range."
+        return f"{nm} below reference range."
     if flag == "high" and hi is not None:
-        try:
-            delta = float(val) - float(hi)
+        val_f = _safe_float(val)
+        hi_f = _safe_float(hi)
+        if val_f is not None and hi_f is not None:
+            delta = val_f - hi_f
             return f"{nm} high by ~{delta:.1f} {unit}".strip()
-        except (TypeError, ValueError):
-            return f"{nm} above reference range."
+        return f"{nm} above reference range."
     return f"{nm}: status {flag}."
 
 
