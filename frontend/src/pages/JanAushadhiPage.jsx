@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Crosshair, ExternalLink, MapPin, Search } from 'lucide-react';
+import { Crosshair, ExternalLink, MapPin, Phone, Search } from 'lucide-react';
 import client from '../api/client';
 import useAsync, { errorMessage } from '../hooks/useAsync';
 import PublicLayout from '../layout/PublicLayout';
