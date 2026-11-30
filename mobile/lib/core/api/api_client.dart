@@ -4,8 +4,8 @@ import '../config.dart';
 import '../storage/auth_storage.dart';
 
 class ApiClient {
-  ApiClient(this._storage) {
-    _dio = Dio(
+  ApiClient(this._storage, {Dio? dio}) {
+    _dio = dio ?? Dio(
       BaseOptions(
         baseUrl: AppConfig.apiBaseUrl,
         connectTimeout: AppConfig.defaultTimeout,
