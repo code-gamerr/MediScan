@@ -40,8 +40,15 @@ void main() {
     );
 
     await tester.pumpWidget(MedscanApp(services: services));
-    // Use pump with timeout instead of pumpAndSettle to avoid waiting for network
-    await tester.pump(const Duration(milliseconds: 100));
+    
+    // Let async work complete, including any HTTP requests (which will be mocked)
+    await tester.runAsync(() async {
+      // Allow time for initialization
+      await Future.delayed(const Duration(milliseconds: 500));
+    });
+    
+    // Pump frames to settle the UI
+    await tester.pumpAndSettle(const Duration(seconds: 5));
 
     expect(find.text('Get Started'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
