@@ -4,6 +4,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:medscan_mobile/app.dart';
 import 'package:medscan_mobile/core/api/api_client.dart';
 import 'package:medscan_mobile/core/api/medscan_api.dart';
+import 'package:medscan_mobile/core/storage/auth_storage.dart';
 import 'package:medscan_mobile/providers/auth_provider.dart';
 import 'package:medscan_mobile/providers/settings_provider.dart';
 
