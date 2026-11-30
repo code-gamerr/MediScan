@@ -55,7 +55,7 @@ Cost / SKU notes and how long credits last are in [`docs/azure-deployment.md`](d
 - Search a medicine and compare prices across Indian online pharmacies (live scrape, not fake numbers)
 - Upload a prescription (image/PDF) → OCR → pull out medicine names
 - Upload a lab report → biomarker vs reference ranges
-- Find Jan Aushadhi Kendras near you (beta - uses sample data + OpenStreetMap)
+- Find Jan Aushadhi Kendras near you (OpenStreetMap data only - real, community-verified locations)
 - Suggest generic alternatives when we can match the catalog
 - Reminders + dose logging / adherence
 - Dashboard, history, nearby pharmacies, simple FAQ chatbot

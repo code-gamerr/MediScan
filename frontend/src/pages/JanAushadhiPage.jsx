@@ -9,7 +9,7 @@ import DashPanel from '../components/dashboard/DashPanel';
 import Button from '../components/ui/Button';
 
 async function getJanAushadhiKendras({ lat, lng, radius = 5000 }) {
-  const res = await client.get('/api/pharmacies/jan-aushadhi/nearby', {
+  const res = await client.get('/api/jan-aushadhi/nearby', {
     params: { lat, lng, radius },
     timeout: 30_000,
   });
@@ -68,20 +68,20 @@ function JanAushadhiContent({ publicMode = false }) {
   return (
     <>
       <PageHeader
-        title="Jan Aushadhi Locator (Beta)"
+        title="Jan Aushadhi Locator"
         subtitle="Find PMBJP Pradhan Mantri Bhartiya Janaushadhi Kendras near you for affordable generic medicines."
         icon={MapPin}
         lightSurface={!publicMode}
       />
 
-      {data?.futureFeature && (
-        <DashPanel accent="amber" bodyClassName="text-sm">
-          <p className="font-medium mb-2">📍 Beta Feature</p>
+      {data?.data_source && (
+        <DashPanel accent="blue" bodyClassName="text-sm">
+          <p className="font-medium mb-2">📍 Data Source</p>
           <p>
-            This locator shows sample locations and OpenStreetMap data. Full PMBJP integration requires ABDM API
-            credentials. For the official directory, visit{' '}
+            Locations are from {data.data_source}. Coverage may vary by region. For the complete official PMBJP
+            directory, visit{' '}
             <a
-              href="https://janaushadhi.gov.in/locate-kendra"
+              href={data.official_directory || 'https://janaushadhi.gov.in/locate-kendra'}
               target="_blank"
               rel="noopener noreferrer"
               className="underline hover:no-underline"
@@ -145,8 +145,8 @@ function JanAushadhiContent({ publicMode = false }) {
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-base truncate">{r.name}</p>
                     {r.address && <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">{r.address}</p>}
-                    {r.note && (
-                      <p className="text-xs text-amber-700 dark:text-amber-300 mt-1 italic">{r.note}</p>
+                    {r.source && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Source: {r.source}</p>
                     )}
                     <div className="flex items-center gap-4 mt-2 text-sm text-slate-600 dark:text-slate-300">
                       <span className="inline-flex items-center gap-1.5">
@@ -180,8 +180,22 @@ function JanAushadhiContent({ publicMode = false }) {
       )}
 
       {pos && !loading && results.length === 0 && !err && (
-        <DashPanel accent="gray" bodyClassName="text-center py-8 text-slate-600 dark:text-slate-300">
-          No Jan Aushadhi Kendras found within {metres(radius)}. Try expanding the search radius.
+        <DashPanel accent="gray" bodyClassName="text-center py-8">
+          <p className="text-slate-700 dark:text-slate-200 font-medium mb-2">
+            No Jan Aushadhi Kendras found within {metres(radius)}
+          </p>
+          <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+            This search uses OpenStreetMap data, which may have incomplete coverage in some regions.
+          </p>
+          <a
+            href="https://janaushadhi.gov.in/locate-kendra"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sky-600 dark:text-sky-400 hover:underline text-sm"
+          >
+            Visit the official PMBJP directory
+            <ExternalLink size={14} />
+          </a>
         </DashPanel>
       )}
     </>
